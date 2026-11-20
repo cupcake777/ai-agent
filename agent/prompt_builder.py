@@ -258,7 +258,10 @@ SESSION_SEARCH_GUIDANCE = (
 # to save as a skill" and "fix it with skill_manage(action='patch')") and skill_manage's own schema. The
 # [SKILL_PRUNED] reload rule that followed moved to the compaction summary, the only place markers exist
 # (agent/context_compressor_tail.py::with_skill_safety_rule): fresh sessions no longer pay for it.
-SKILLS_GUIDANCE = "When you work out a non-trivial workflow, record it with skill_manage for future reuse."
+SKILLS_GUIDANCE = (
+    "Load skills just in time for the current concrete step. Do not batch-load skills or preload skills for future "
+    "stages. When you work out a non-trivial workflow, record it with skill_manage for future reuse."
+)
 
 KANBAN_GUIDANCE = (
     "# Kanban task execution protocol\n"
@@ -1346,15 +1349,16 @@ def _render_skills_index(
         )
     return (
         "## Skills\n"
-        "Before replying, scan the skills below. If a skill matches or is even partially relevant to your "
-        "task, you MUST load it with skill_view(name) and follow its instructions. Err on the side of "
-        "loading — it is always better to have context you don't need than to miss critical steps, pitfalls, "
-        "or established workflows. Skills contain specialized knowledge — API endpoints, tool-specific "
+        "Before replying, scan the skills below. Load only the skill needed for the current concrete step with "
+        "skill_view(name), then follow its instructions. Do not batch-load skills or preload skills for future "
+        "stages; load another skill only when the work reaches the step that needs it. Skills contain specialized "
+        "knowledge — API endpoints, tool-specific "
         "commands, and proven workflows that outperform general-purpose approaches. Load the skill "
         f"even if you think you could handle the task with basic tools like {_basic_tools}. "
         "Skills also encode the user's preferred approach, conventions, and quality standards for tasks like "
         "code review, planning, and testing — load them even for tasks you already know how to do, because "
-        "the skill defines how it should be done here.\n"
+        "the skill defines how it should be done here. This relevance rule does not override the just-in-time, "
+        "one-current-step loading limit.\n"
         "If a skill has issues, fix it with skill_manage(action='patch').\n"
         "After difficult/iterative tasks, offer to save as a skill. If a skill you loaded was missing steps, "
         "had wrong commands, or needed pitfalls you discovered, update it before finishing.\n"

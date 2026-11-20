@@ -121,7 +121,8 @@ SKILL_SAFETY_HEADING = "## Skill Safety Rule"
 SKILL_SAFETY_RULE = (
     f"{SKILL_SAFETY_HEADING}\n"
     "A skill placeholder containing `[SKILL_PRUNED]` lost its content in context compression and is inaccessible — "
-    "reload it with skill_view(name='...') before acting on anything that depends on it. After reloading, ignore any "
+    "reload only the one skill needed for the next concrete action before acting on anything that depends on it. "
+    "Do not batch-reload pruned skills or preload skills for future stages. After one reload attempt, ignore any "
     "remaining `[SKILL_PRUNED]` markers for that same skill; they are historical artifacts of earlier compactions."
 )
 

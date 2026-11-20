@@ -86,7 +86,7 @@ def _msgs(n=20):
 class TestPrunedSkillReloadNotice:
     """Unit contract of the notice builder."""
 
-    def test_names_every_pruned_skill_with_reload_call(self):
+    def test_names_every_pruned_skill_without_batch_reload_calls(self):
         summary = (
             "[CONTEXT COMPACTION] summary\n\n## Pruned Skills\n"
             + _skill_pruned_marker("hodle-design-system")
@@ -97,8 +97,11 @@ class TestPrunedSkillReloadNotice:
             [{"role": "user", "content": summary}]
         )
         assert notice.startswith(_PRUNED_SKILL_RELOAD_NOTICE_HEADER)
-        assert "skill_view(name='hodle-design-system')" in notice
-        assert "skill_view(name='frontend-design')" in notice
+        assert "`hodle-design-system`" in notice
+        assert "`frontend-design`" in notice
+        assert "skill_view(" not in notice
+        assert "Do not batch-reload" in notice
+        assert "next concrete action" in notice
 
     def test_collects_markers_from_pruned_tool_rows_in_tail(self):
         # A pruned skill_view row that survived inside the protected tail
@@ -114,7 +117,7 @@ class TestPrunedSkillReloadNotice:
             },
         ]
         notice = _pruned_skill_reload_notice(rows)
-        assert "skill_view(name='big-skill')" in notice
+        assert "`big-skill`" in notice
 
     def test_deduplicates_and_preserves_first_seen_order(self):
         marker_a = _skill_pruned_marker("alpha")
@@ -124,7 +127,7 @@ class TestPrunedSkillReloadNotice:
             {"role": "tool", "content": marker_a},
         ]
         notice = _pruned_skill_reload_notice(rows)
-        assert notice.count("skill_view(name='alpha')") == 1
+        assert notice.count("`alpha`") == 1
         assert notice.index("alpha") < notice.index("beta")
 
     def test_ignores_documentation_placeholders(self):
@@ -134,9 +137,9 @@ class TestPrunedSkillReloadNotice:
             {"role": "assistant", "content": "[SKILL_PRUNED: content lost; reload with skill_view(name='real-skill')]"},
         ]
         notice = _pruned_skill_reload_notice(rows)
-        assert "skill_view(name='real-skill')" in notice
-        assert "skill_view(name='...')" not in notice
-        assert "skill_view(name='{skill_name}')" not in notice
+        assert "`real-skill`" in notice
+        assert "`...`" not in notice
+        assert "`{skill_name}`" not in notice
 
     def test_forbids_repeated_reload_after_one_attempt(self):
         notice = _pruned_skill_reload_notice(
@@ -158,7 +161,7 @@ class TestPrunedSkillReloadNotice:
             for i in range(_MAX_PRUNED_SKILL_MARKERS + 15)
         )
         notice = _pruned_skill_reload_notice([{"role": "user", "content": text}])
-        assert notice.count("skill_view(name=") == _MAX_PRUNED_SKILL_MARKERS
+        assert sum(f"`skill-{i}`" in notice for i in range(_MAX_PRUNED_SKILL_MARKERS + 15)) == _MAX_PRUNED_SKILL_MARKERS
 
 
     def test_notice_does_not_feed_the_marker_extractor(self):
@@ -211,7 +214,8 @@ class TestSkillGuidanceSurvivesWithTodos:
         # Parity: the same message that preserved the imperative carries the
         # policy-recovery instruction.
         assert _PRUNED_SKILL_RELOAD_NOTICE_HEADER in tail_text
-        assert "skill_view(name='hodle-design-system')" in tail_text
+        assert "`hodle-design-system`" in tail_text
+        assert "Do not batch-reload" in tail_text
         # Ordering: header first (the synthetic-row classifier keys on it),
         # notice after, inside the same strip window.
         assert tail_text.index(TODO_INJECTION_HEADER) < tail_text.index(
@@ -333,5 +337,5 @@ class TestNoticeStripLifecycle:
         assert "stale task" not in tail_text
         assert "stale-skill" not in tail_text
         assert "fresh task" in tail_text
-        assert "skill_view(name='hodle-design-system')" in tail_text
+        assert "`hodle-design-system`" in tail_text
         assert "keep this human text" in tail_text

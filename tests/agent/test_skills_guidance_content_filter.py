@@ -47,3 +47,14 @@ class TestGuidanceReachesTheSystemPrompt:
         assert SKILLS_GUIDANCE in (system_prompt._tool_guidance_block(agent) or "")
         agent.valid_tool_names = {"terminal"}
         assert SKILLS_GUIDANCE not in (system_prompt._tool_guidance_block(agent) or "")
+
+    def test_guidance_forbids_eager_batch_loading(self):
+        from types import SimpleNamespace
+
+        from agent import system_prompt
+
+        agent = SimpleNamespace(valid_tool_names={"skill_manage"}, _kanban_worker_guidance="")
+        guidance = system_prompt._tool_guidance_block(agent) or ""
+        assert "current concrete step" in guidance
+        assert "Do not batch-load" in guidance
+        assert "future stages" in guidance

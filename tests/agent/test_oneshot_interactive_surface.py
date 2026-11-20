@@ -137,6 +137,13 @@ def test_skill_safety_rule_rides_the_compaction_handoff_not_the_system_prompt(pr
     assert summary.count("## Skill Safety Rule") == int(pruned)
 
 
+def test_skill_safety_rule_requires_just_in_time_single_reload():
+    from agent.context_compressor_tail import SKILL_SAFETY_RULE
+
+    assert "one skill needed for the next concrete action" in SKILL_SAFETY_RULE
+    assert "Do not batch-reload" in SKILL_SAFETY_RULE
+
+
 def test_skill_safety_rule_survives_prune_only_and_salvage_rewrites():
     from agent.context_compressor import (
         COMPRESSED_SUMMARY_METADATA_KEY, SKILL_PRUNED_MARKER_PREFIX, ContextCompressor, _SUMMARY_END_MARKER,

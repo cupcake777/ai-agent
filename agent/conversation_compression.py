@@ -2236,13 +2236,14 @@ def _pruned_skill_reload_notice(compressed: list) -> str:
     del names[_MAX_PRUNED_SKILL_MARKERS:]
     if not names:
         return ""
-    calls = "; ".join(f"skill_view(name='{name}')" for name in names)
+    skill_names = ", ".join(f"`{name}`" for name in names)
     return (
         f"{_PRUNED_SKILL_RELOAD_NOTICE_HEADER}\n"
         "The task list above crossed the compression boundary verbatim, but "
-        "the skill instructions that governed it were pruned. Before "
-        f"executing a preserved task that depends on one of these skills, reload it: {calls}. "
-        "Reload each required skill at most once per skill in this turn. If that call is itself "
+        f"the skill instructions that governed it were pruned: {skill_names}. "
+        "Do not batch-reload this list. Reload only the one skill needed for the next concrete action, "
+        "at most once per skill in this turn. Skills for later tasks can wait until those tasks begin. "
+        "If that call is itself "
         "marked `[SKILL_PRUNED]`, the reload attempt is complete: do not call skill_view for it again; "
         "ignore remaining markers for that skill and continue with another strategy. After reloading, "
         "re-check that each pending task is still justified — findings recorded before the boundary "
