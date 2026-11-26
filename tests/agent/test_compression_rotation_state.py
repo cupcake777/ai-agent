@@ -1366,11 +1366,14 @@ class TestTodoSnapshotMergedNotDuplicated:
         tail = compressed[-1]
         assert tail["role"] == "user"
         assert isinstance(tail["content"], list)
-        assert tail["content"][: len(original_parts)] == original_parts
-        assert any(
-            isinstance(part, dict) and "inspect image" in (part.get("text") or "")
-            for part in tail["content"]
-        )
+        # Todo state is compression scaffolding, not the latest instruction:
+        # it must precede the original multimodal ask so the user's text/image
+        # remains the most recent provider-visible content.
+        assert tail["content"][0] == {
+            "type": "text",
+            "text": "## Current Tasks\n- [ ] inspect image",
+        }
+        assert tail["content"][1:] == original_parts
         assert not any(
             previous.get("role") == current.get("role") == "user"
             for previous, current in itertools.pairwise(compressed)
@@ -1379,11 +1382,7 @@ class TestTodoSnapshotMergedNotDuplicated:
         db_msgs = transcript_rows(db, agent.session_id)
         persisted_tail = db_msgs[-1]
         assert persisted_tail["role"] == "user"
-        assert persisted_tail["content"][: len(original_parts)] == original_parts
-        assert any(
-            isinstance(part, dict) and "inspect image" in (part.get("text") or "")
-            for part in persisted_tail["content"]
-        )
+        assert persisted_tail["content"] == tail["content"]
         assert not any(
             previous.get("role") == current.get("role") == "user"
             for previous, current in itertools.pairwise(db_msgs)

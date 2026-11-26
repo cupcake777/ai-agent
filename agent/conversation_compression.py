@@ -3016,8 +3016,15 @@ def _fold_todo_snapshot(agent: Any, compressed: list) -> None:
             _probe = {key: value for key, value in _tail.items() if key != "content"}
             _probe["content"] = _stripped
             if _is_real_user_message(_probe):
-                _snapshot_text = f"\n\n{todo_snapshot}" if isinstance(_stripped, str) and _stripped else todo_snapshot
-                _replace_message_content(_tail, _append_text_to_content(_stripped, _snapshot_text))
+                # Compression scaffolding is context, not the current instruction. Keep it
+                # before the human text so the latest real request remains the final (most
+                # recent) content in the provider-visible user turn. Appending the snapshot
+                # here made stale todos and skill-reload notices outrank a newly typed ask.
+                _snapshot_text = f"{todo_snapshot}\n\n" if isinstance(_stripped, str) and _stripped else todo_snapshot
+                _replace_message_content(
+                    _tail,
+                    _append_text_to_content(_stripped, _snapshot_text, prepend=True),
+                )
                 merged = True
             elif (
                 _stripped != _tail.get("content") and not _message_text({"role": "user", "content": _stripped}).strip()

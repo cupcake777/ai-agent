@@ -927,6 +927,33 @@ def test_restored_anchor_never_creates_consecutive_user_roles() -> None:
     assert compressed[0]["content"].startswith("REAL HUMAN ASK")
     assert not compressed[0].get("_todo_snapshot_synthetic")
 
+
+def test_todo_snapshot_precedes_latest_real_user_request() -> None:
+    """Compaction scaffolding must not outrank the latest human instruction by recency."""
+    from agent.conversation_compression import _fold_todo_snapshot
+
+    snapshot = (
+        "[Your active task list was preserved across context compression]\n"
+        "- [ ] stale task from the previous topic"
+    )
+    agent = SimpleNamespace(
+        _todo_store=SimpleNamespace(
+            format_for_injection=lambda: snapshot,
+            has_items=lambda: True,
+        ),
+        _repair_message_sequence=MagicMock(),
+    )
+    compressed = [{"role": "user", "content": "LATEST HUMAN REQUEST", "message_uid": "ask-1"}]
+
+    _fold_todo_snapshot(agent, compressed)
+
+    assert len(compressed) == 1
+    assert compressed[0]["content"].startswith(snapshot)
+    assert compressed[0]["content"].endswith("LATEST HUMAN REQUEST")
+    assert compressed[0]["content"].index(snapshot) < compressed[0]["content"].index("LATEST HUMAN REQUEST")
+    assert not compressed[0].get("_todo_snapshot_synthetic")
+
+
 def test_compression_persists_child_handoff_immediately(tmp_path: Path) -> None:
     db = storage_handle(tmp_path)
     parent_sid = "HEADLESS_PREFLIGHT_PARENT"
