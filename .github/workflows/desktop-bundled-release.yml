@@ -1440,6 +1440,7 @@ jobs:
     runs-on: ${{ matrix.target.runner }}
     # Stage GPU engines and bootstrap Python in 24.04; build the desktop in 22.04.
     environment: release-signing
+    cache-mode: write
     # A failed Linux build stays visible on its job without failing the run.
     continue-on-error: true
     timeout-minutes: 240
@@ -1629,6 +1630,7 @@ jobs:
       image: ${{ matrix.target.image }}
       options: --cap-add SYS_ADMIN
     environment: release-signing
+    cache-mode: write
     continue-on-error: true
     timeout-minutes: 240
     outputs:

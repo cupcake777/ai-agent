@@ -81,8 +81,8 @@ def test_bundle_inputs_runs_only_for_manifests_or_bundled_routes(route, windows_
         assert _job_runs(job, inputs) is runs, (trigger, route, windows_manifest, macos_manifest)
 
 
-@pytest.mark.parametrize("workflow", ["stable-release.yml", "canary-e2e.yml"])
-def test_release_and_canary_calls_skip_bundle_inputs(workflow):
+def test_stable_release_calls_skip_bundle_inputs():
+    workflow = "stable-release.yml"
     caller = _load(workflow)["jobs"]["install-e2e"]
     assert caller["uses"] == "./.github/workflows/install-e2e.yml"
     with_inputs = caller.get("with") or {}

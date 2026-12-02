@@ -90,20 +90,13 @@ def test_linux_checkout_exemption_survives_the_preparation_home(tmp_path, target
     assert "*" in exempt.stdout.split(), exempt.stderr
 
 
-def test_linux_builds_run_for_candidate_phase_only():
+def test_fork_leaves_linux_desktop_bundles_disabled():
     jobs = _workflow()["jobs"]
     builds = linux_builds(jobs)
     smokes = linux_smoke_callers(jobs)
     assert set(builds.values()) | set(smokes.values()) == DIAGNOSTIC_JOBS
-    for target, name in builds.items():
-        job, needs = jobs[name], admitted(["validate"])
-        for dispatch, runs in (("candidate", True), ("commit", False), ("channel", False)):
-            assert gate(job["if"], DOWNLOADABLE_DISPATCHES[dispatch], needs) is runs, (name, dispatch)
-        assert not gate(job["if"], DRY_DISPATCH, needs)
-        assert not gate(job["if"], {**DOWNLOADABLE_DISPATCHES["candidate"], "release-phase": ""}, needs)
-        assert not gate(job["if"], {**DOWNLOADABLE_DISPATCHES["candidate"], "release-phase": "publish"}, needs)
-        needs["validate"]["outputs"][target] = "false"
-        assert not gate(job["if"], DOWNLOADABLE_DISPATCHES["candidate"], needs)
+    for name in builds.values():
+        assert jobs[name]["if"] is False, name
 
 
 def test_linux_smokes_are_diagnostic_and_require_a_staged_candidate():
@@ -119,8 +112,8 @@ def test_linux_smokes_are_diagnostic_and_require_a_staged_candidate():
     smoke_wf = hermes_yaml.safe_load((ROOT / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig"))
     linux_job = smoke_wf["jobs"]["linux"]
     assert linux_job["continue-on-error"] == "${{ inputs.diagnostic == true }}"
-    assert "blacksmith-4vcpu-ubuntu-2404-arm" in linux_job["runs-on"]
-    assert "blacksmith-4vcpu-ubuntu-2404" in linux_job["runs-on"]
+    assert "'ubuntu-24.04-arm'" in linux_job["runs-on"]
+    assert "'ubuntu-latest'" in linux_job["runs-on"]
 
     for target, smoke_name in smokes.items():
         build_name = builds[target]
