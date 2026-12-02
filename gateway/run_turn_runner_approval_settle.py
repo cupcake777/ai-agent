@@ -1,6 +1,6 @@
 """Tell the chat how an exec-approval prompt ended when the chat itself did not answer it.
 
-``tools.approval_gateway_wait._await_gateway_decision`` calls the settle hook once the wait ends.
+``approval.gateway_wait._await_gateway_decision`` calls the settle hook once the wait ends.
 Only the TUI registered such a hook, so on Telegram / Slack / WhatsApp a card kept live buttons
 after its timer ran out — and after another surface (a desktop approval plugin calling
 ``resolve_gateway_approval(source=...)``) answered it — and the user never learned what happened.
@@ -42,7 +42,7 @@ def register_card_settle(
     already-redacted command shown to the user. The notice is skipped when the run is no longer
     current (``ctx._run_still_current``).
     """
-    from tools.approval import register_gateway_settle
+    from approval.gate import register_gateway_settle
 
     request_id = approval_data.get("request_id")
     session_key = runner._ctx.session_key or ""
