@@ -666,8 +666,18 @@ export async function send(
 ): Promise<void> {
   const box = composer(page)
   const probe = text.slice(0, 12)
-  await box.click()
-  await box.fill(text)
+  const welcome = page.locator('[data-splash="first-time"], [data-splash="rename"]').filter({ visible: true })
+
+  // The welcome screen can cover an already mounted chat once the gateway's session list loads.
+  // Dismiss it as a user would, then retry only the draft entry before any turn is submitted.
+  await expect(async () => {
+    if (await welcome.isVisible()) {
+      await welcome.press('Escape', { timeout: 1_000 })
+    }
+
+    await box.click({ timeout: 1_000 })
+    await box.fill(text, { timeout: 1_000 })
+  }).toPass({ timeout: 30_000 })
   await expect(box).toContainText(probe)
   const submitted = () => (ws?.sent ?? []).some(frame => JSON.stringify(frame.params ?? '').includes(probe))
 

@@ -131,9 +131,11 @@ def test_classic_cli_console_non_ascii_reaches_wire(tmp_path: Path) -> None:
     tag = nonce("CONPTY")
     with FakeLLMServer([Text(f"ack {tag}")]) as srv:
         home = make_home(tmp_path, srv.base_url)
-        console = _Console(hermes_argv("chat"), home.project, home.env({"TERM": "xterm-256color"}))
+        console = _Console(hermes_argv("chat", "--cli"), home.project, home.env({"TERM": "xterm-256color"}))
         try:
-            wait_until(lambda: console.quiet_for(3.0), 120, "the classic CLI to finish painting its prompt")
+            # Startup can pause at the banner while the gateway warms up. Wait for the default
+            # skin's actual composer prompt before typing into the console.
+            wait_until(lambda: "❯" in _plain(console.screen), 120, "the classic CLI composer prompt")
             console.proc.write(f"{BMP} {tag}")
             wait_until(lambda: tag in console.screen, 30, "the composer to echo the typed text")
             echoed = _plain(console.screen)
@@ -141,11 +143,10 @@ def test_classic_cli_console_non_ascii_reaches_wire(tmp_path: Path) -> None:
             # echo can paint inside that window: submit only once the typed echo has gone quiet.
             wait_until(lambda: console.quiet_for(0.2), 30, "the typed composer to settle before Enter")
             console.proc.write("\r")
-            try:
-                wait_until(lambda: srv.main_requests(), 90, "the typed turn to reach the provider")
-            except AssertionError as exc:
-                raise AssertionError(f"{exc}; console tail: {_plain(console.screen)[-600:]!a}") from exc
+            wait_until(lambda: srv.main_requests(), 90, "the typed turn to reach the provider")
             user = last_user(srv.main_requests()[0])
+        except AssertionError as exc:
+            raise AssertionError(f"{exc}; console tail: {_plain(console.screen)[-2000:]!a}") from exc
         finally:
             screen = console.screen
             console.close()
