@@ -75,6 +75,8 @@ const cacheUsers = workflow => Object.entries(workflow.jobs)
   .filter(([, job]) => (job.steps ?? []).some(step => step.uses === BUILD_CACHE))
 const targetOf = job => job.strategy.matrix.target.map(row => row.label)
 const desktopLegs = cacheUsers(desktop)
+// The fork leaves these release jobs disabled but keeps their cache steps wired.
+const disabledDesktopLegs = new Set(['build-linux-x64', 'build-linux-arm64'])
 
 const SHA = 'a'.repeat(40)
 // A release leg builds only for Stable Release's candidate phase (stable-release.yml passes
@@ -115,7 +117,9 @@ it.each([
     // Only the release branch writes the shared cache; commit and channel
     // builds of unreviewed inputs run the read-only leg.
     const needs = admitted(targetOf(job))
-    expect(evaluate(job.if, { inputs: dispatches.candidate, needs })).toBe(cacheMode === 'write')
+    expect(evaluate(job.if, { inputs: dispatches.candidate, needs })).toBe(
+      cacheMode === 'write' && !disabledDesktopLegs.has(id),
+    )
     expect(evaluate(job.if, { inputs: dispatches.commit, needs })).toBe(cacheMode === 'read')
     expect(evaluate(job.if, { inputs: dispatches.channel, needs })).toBe(cacheMode === 'read')
     expect(evaluate(job.if, { inputs: dispatches.claim, needs })).toBe(cacheMode === 'read')
