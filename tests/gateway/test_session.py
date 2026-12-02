@@ -574,10 +574,10 @@ class TestWhatsAppSessionKeyConsistency:
         assert build_session_key(second) == "agent:main:telegram:dm:100"
         assert build_session_key(first) != build_session_key(second)
 
-    def test_unified_dm_mode_collapses_supported_single_owner_platforms(self, monkeypatch):
+    def test_unified_dm_mode_collapses_supported_single_owner_platforms(self, monkeypatch, weixin_platform):
         monkeypatch.setenv("UNIFIED_DM_SESSION", "true")
         telegram = SessionSource(platform=Platform.TELEGRAM, chat_id="99", chat_type="dm")
-        weixin = SessionSource(platform=Platform.WEIXIN, chat_id="wx-1", chat_type="dm")
+        weixin = SessionSource(platform=weixin_platform, chat_id="wx-1", chat_type="dm")
         local = SessionSource(platform=Platform.LOCAL, chat_id="cli", chat_type="dm")
         assert build_session_key(telegram) == "agent:main:unified:dm"
         assert build_session_key(weixin) == "agent:main:unified:dm"

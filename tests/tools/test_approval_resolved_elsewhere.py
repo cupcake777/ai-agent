@@ -5,8 +5,8 @@ approval plugin) answers. The settle hook registered ``with_outcome`` receives t
 can edit the chat card instead of leaving live buttons; ``post_approval_response`` gets ``decided_by``.
 """
 
-from tools import approval as mod
-from tools import approval_gateway_wait as wait_mod
+from approval import gate as mod
+from approval import gateway_wait as wait_mod
 
 SESSION_KEY = "approval-resolved-elsewhere"
 APPROVAL = {"command": "rm -rf build", "description": "d", "pattern_key": "dangerous", "pattern_keys": ["dangerous"]}

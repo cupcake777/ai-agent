@@ -11,7 +11,8 @@ from hermes_cli import gateway_migrate_backends_plan as plan_mod
 from hermes_cli.web_server_boundary import public_hosts_engage_gate, public_url_hosts
 from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost
 
-_GUIDE = Path(__file__).resolve().parents[3] / "website" / "docs" / "user-guide" / "features" / "web-dashboard.md"
+_DOCSITE = Path(__file__).resolve().parents[3] / "website"
+_GUIDE = _DOCSITE / "docs" / "user-guide" / "features" / "web-dashboard.md"
 
 
 def _write_config(home: Path, body: str) -> None:
@@ -209,6 +210,7 @@ def test_secret_source_blocker_keeps_fail_closed_and_url_validation_invariants(h
         assert ok.blockers == [], valid_url
 
 
+@pytest.mark.skipif(not (_DOCSITE / "package.json").is_file(), reason="this checkout omits the website")
 def test_migration_docs_explain_secret_source_public_url_guidance():
     text = " ".join(_GUIDE.read_text(encoding="utf-8-sig").split())
     assert "when an external secret source is enabled under `secrets:`" in text

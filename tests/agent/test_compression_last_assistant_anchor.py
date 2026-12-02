@@ -192,7 +192,7 @@ class TestEngineDropsReplyEndToEnd:
         live, live_contents = self._compress_and_read(db, session_id, agent, messages, tail_role="user")
 
         assert _count_reply(live) == 1, "just-delivered reply left the active set after compaction"
-        assert any(str(c).startswith(FOLLOWER) for c in live_contents)
+        assert any(str(c).endswith(FOLLOWER) for c in live_contents)
         # Display projection (include_compacted): the reply renders once, not as archived
         # original + fresh twin.
         display = conversation(

@@ -742,7 +742,7 @@ def build_session_key(
         os.environ.get("UNIFIED_DM_SESSION", "").strip().lower()
         in {"1", "true", "yes", "on"}
         and is_dm
-        and source.platform in {Platform.TELEGRAM, Platform.WEIXIN}
+        and source.platform.value in {"telegram", "weixin"}
     ):
         return f"{_session_key_namespace(profile)}:unified:dm"
     chat_id = source.chat_id

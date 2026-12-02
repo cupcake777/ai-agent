@@ -13,6 +13,7 @@ from agent.context_compressor import (
     COMPRESSED_SUMMARY_METADATA_KEY, _DB_PERSISTED_MARKER, ContextCompressor, _newest_checkpoint_carrier,
     _strip_persistence_markers, drop_shadowed_checkpoints,
 )
+from agent.conversation_compression_scaffolding import _strip_stale_todo_snapshot
 from session_rules.turns import user_originated_turn_view, sanitize_context
 from agent.lazy_forward import forward as _forward, forward_static as _forward_static
 
@@ -66,7 +67,8 @@ def _content_with_turn_override(msg: dict, content: Any, override: Any) -> Any:
     ``_merge_consecutive_users``; a row that no longer holds the prefix takes the plain override."""
     prefix = msg.get(MERGED_TURN_PREFIX)
     if isinstance(content, str) and isinstance(override, str) and isinstance(prefix, str):
-        if content == prefix or content.startswith(prefix + "\n\n"):
+        human_content = _strip_stale_todo_snapshot(content)
+        if human_content == prefix or human_content.startswith(prefix + "\n\n"):
             return prefix + "\n\n" + override if override else prefix
     return override
 

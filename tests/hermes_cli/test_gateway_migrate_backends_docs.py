@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from hermes_cli.gateway_migrate_backends_timeouts import VERIFY_SECONDS
 
-_GUIDE = Path(__file__).resolve().parents[2] / "website" / "docs" / "user-guide" / "features" / "web-dashboard.md"
+_DOCSITE = Path(__file__).resolve().parents[2] / "website"
+_GUIDE = _DOCSITE / "docs" / "user-guide" / "features" / "web-dashboard.md"
 
 
+@pytest.mark.skipif(not (_DOCSITE / "package.json").is_file(), reason="this checkout omits the website")
 def test_the_dry_run_section_no_longer_says_apply_is_unavailable():
     text = " ".join(_GUIDE.read_text(encoding="utf-8").split())
     assert "not available in this version" not in text

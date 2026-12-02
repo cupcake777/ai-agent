@@ -1313,6 +1313,8 @@ class TestTodoSnapshotMergedNotDuplicated:
 
 
     def test_multimodal_snapshot_merge_is_persisted_in_place(self, tmp_path: Path):
+        from tools.todo_tool import TODO_INJECTION_FOOTER, TODO_INJECTION_HEADER
+
         db = storage_handle(tmp_path)
         parent = "PARENT_TODO_MULTIMODAL_INPLACE"
         seed_session(db, parent, "cli")
@@ -1345,7 +1347,7 @@ class TestTodoSnapshotMergedNotDuplicated:
             {"id": "t1", "content": "inspect image", "status": "in_progress"}
         ]
         agent._todo_store.format_for_injection = (
-            lambda: "## Current Tasks\n- [ ] inspect image"
+            lambda: f"{TODO_INJECTION_HEADER}\n- [ ] inspect image"
         )
 
         # Input transcript must be large enough that the fake compressor's
@@ -1371,7 +1373,7 @@ class TestTodoSnapshotMergedNotDuplicated:
         # remains the most recent provider-visible content.
         assert tail["content"][0] == {
             "type": "text",
-            "text": "## Current Tasks\n- [ ] inspect image",
+            "text": f"{TODO_INJECTION_HEADER}\n- [ ] inspect image\n{TODO_INJECTION_FOOTER}",
         }
         assert tail["content"][1:] == original_parts
         assert not any(

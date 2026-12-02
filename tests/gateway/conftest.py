@@ -40,6 +40,20 @@ from unittest.mock import MagicMock
 import pytest
 
 
+@pytest.fixture
+def weixin_platform(monkeypatch):
+    """Stub the optional catalog adapter registration for shared DM routing tests."""
+    from gateway.config import Platform
+    from gateway.platform_registry import platform_registry
+
+    originally_registered = platform_registry.is_registered
+    monkeypatch.setattr(platform_registry, "is_registered", lambda name: name == "weixin" or originally_registered(name))
+    # Platform caches dynamically registered members for the life of the process.
+    monkeypatch.setattr(Platform, "_value2member_map_", Platform._value2member_map_.copy())
+    monkeypatch.setattr(Platform, "_member_map_", Platform._member_map_.copy())
+    return Platform("weixin")
+
+
 @pytest.fixture(autouse=True)
 def _join_api_turn_workers():
     """Join the API turn workers a test left running, as its loop's teardown used to.

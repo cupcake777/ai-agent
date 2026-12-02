@@ -151,8 +151,8 @@ class TestBlockingGatewayApproval:
 
     def test_resolve_by_approval_id_targets_exact_entry(self):
         """Desktop decisions must not resolve a different concurrent request."""
-        from tools.approval import resolve_gateway_approval, _gateway_queues
-        from tools.approval_gateway_wait import _ApprovalEntry
+        from approval.gate import resolve_gateway_approval, _gateway_queues
+        from approval.gateway_wait import _ApprovalEntry
         session_key = "test-exact-id"
         first = _ApprovalEntry({"command": "first", "approval_id": "approval-first"})
         second = _ApprovalEntry({"command": "second", "approval_id": "approval-second"})
@@ -173,8 +173,8 @@ class TestBlockingGatewayApproval:
 
     def test_unknown_approval_id_does_not_fall_back_to_fifo(self):
         """A stale desktop approval must never consume the oldest live request."""
-        from tools.approval import resolve_gateway_approval, _gateway_queues
-        from tools.approval_gateway_wait import _ApprovalEntry
+        from approval.gate import resolve_gateway_approval, _gateway_queues
+        from approval.gateway_wait import _ApprovalEntry
         session_key = "test-stale-id"
         entry = _ApprovalEntry({"command": "live", "approval_id": "approval-live"})
         _gateway_queues[session_key] = [entry]
@@ -191,10 +191,10 @@ class TestBlockingGatewayApproval:
 
     def test_unregister_signals_all_entries(self):
         """unregister_gateway_notify signals all waiting entries to prevent hangs."""
-        from tools.approval import (
+        from approval.gate import (
             register_gateway_notify, unregister_gateway_notify, _gateway_queues,
         )
-        from tools.approval_gateway_wait import _ApprovalEntry
+        from approval.gateway_wait import _ApprovalEntry
         session_key = "test-cleanup"
         register_gateway_notify(session_key, lambda d: None)
 
@@ -208,8 +208,8 @@ class TestBlockingGatewayApproval:
 
     def test_clear_session_cancels_and_signals_all_entries(self):
         """clear_session withdraws prompts without fabricating user denial."""
-        from tools.approval import clear_session, _gateway_queues
-        from tools.approval_gateway_wait import _ApprovalEntry
+        from approval.gate import clear_session, _gateway_queues
+        from approval.gateway_wait import _ApprovalEntry
 
         session_key = "test-boundary-cleanup"
         e1 = _ApprovalEntry({"command": "cmd1"})

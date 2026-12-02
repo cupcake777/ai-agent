@@ -169,7 +169,7 @@ class XAIWebSearchProvider(BaseWebSearchProvider):
                 f"{base_url}/chat/completions",
                 headers={
                     "Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
-                    "User-Agent": hermes_xai_user_agent(),
+                    "User-Agent": hermes_user_agent("Hermes-Agent"),
                 },
                 json=payload, timeout=timeout,
             )

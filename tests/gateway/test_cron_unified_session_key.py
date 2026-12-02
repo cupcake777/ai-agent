@@ -34,13 +34,13 @@ def test_interactive_local_dm_is_separate_from_messaging(monkeypatch):
     assert build_session_key(source) == "agent:main:local:dm:interactive-cli"
 
 
-def test_telegram_and_weixin_still_share_the_unified_route(monkeypatch):
+def test_telegram_and_weixin_still_share_the_unified_route(monkeypatch, weixin_platform):
     monkeypatch.setenv("UNIFIED_DM_SESSION", "true")
     telegram = SessionSource(
         platform=Platform.TELEGRAM, chat_id="telegram-user", chat_type="dm", user_id="human"
     )
     weixin = SessionSource(
-        platform=Platform.WEIXIN, chat_id="weixin-user", chat_type="dm", user_id="human"
+        platform=weixin_platform, chat_id="weixin-user", chat_type="dm", user_id="human"
     )
 
     assert build_session_key(telegram) == "agent:main:unified:dm"
